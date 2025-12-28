@@ -174,9 +174,9 @@ const LoginPage = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">AI 할 일 관리</h1>
+            <h1 className="text-3xl font-bold tracking-tight">AI Todo Manager</h1>
             <p className="text-muted-foreground">
-              AI와 함께하는 스마트한 할 일 관리 서비스
+              AI가 도와주는 스마트한 할 일 관리
             </p>
             <p className="text-sm text-muted-foreground">
               자연어로 할 일을 추가하고, AI가 분석해드립니다
