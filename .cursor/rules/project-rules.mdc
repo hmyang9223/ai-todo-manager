@@ -1,0 +1,207 @@
+# AI 할 일 관리 웹 서비스 - 개발 규칙
+
+## 1. 프로젝트 특성
+
+### 1.1 기본 아키텍처
+- **Next.js 15 App Router** 기반의 웹 애플리케이션
+- 서버 컴포넌트와 클라이언트 컴포넌트를 적절히 활용하여 성능 최적화
+
+### 1.2 사용자 경험 최우선 원칙
+- **로딩 상태 UI 필수**: 모든 비동기 작업에 대해 로딩 인디케이터를 제공해야 함
+- **빈 상태 UI 제공**: 데이터가 없을 때 사용자에게 명확한 안내 메시지와 액션 버튼 제공
+- **오류 상태 UI 제공**: 오류 발생 시 사용자에게 친절한 메시지와 재시도 옵션 제공
+- **상호작용 지연 최소화**: 
+  - Optimistic UI 업데이트 적극 활용
+  - 로딩 상태 표시를 통한 피드백 제공
+  - 적절한 캐싱 전략 사용
+
+### 1.3 오류 처리 원칙
+- **서버 측 오류 처리**: 모든 API 라우트와 서버 액션에서 try-catch로 예외 포착 필수
+- **클라이언트 측 오류 처리**: 모든 비동기 함수와 이벤트 핸들러에서 오류 처리 구현
+- **사용자 메시지**: 
+  - 모든 오류 메시지는 한글로 친절하게 작성
+  - 기술적인 에러 내용은 사용자에게 노출하지 않음
+- **개발 환경 로깅**: 
+  - 개발 환경(`process.env.NODE_ENV === 'development'`)에서는 console.error로 상세 로그 출력
+  - 프로덕션 환경에서는 민감한 정보를 포함하지 않는 간단한 메시지만 출력
+
+## 2. 기술 스택
+
+### 2.1 필수 프레임워크 및 라이브러리
+- **Next.js 15** (App Router): 서버 컴포넌트, 라우팅, 서버 액션 등 활용
+- **TypeScript**: 필수 사용, `strict: true` 모드 권장
+- **Tailwind CSS**: 유틸리티 퍼스트 CSS 프레임워크로 스타일링
+- **Shadcn/ui**: 재사용 가능한 UI 컴포넌트 라이브러리
+- **Supabase**: 인증(Auth), 데이터베이스(DB), 실시간 기능 등
+- **AI SDK**: AI 모델 연동 및 프롬프트 관리
+- **ESLint**: Next.js 및 TypeScript 규칙 기반 코드 품질 관리
+
+### 2.2 패키지 관리
+- `package.json`에 명시된 의존성 버전을 준수
+- 새로운 패키지 추가 시 반드시 타입 정의가 포함되어 있는지 확인
+- Supabase 클라이언트는 서버/클라이언트 환경에 맞게 적절히 초기화
+
+## 3. 코딩 스타일
+
+### 3.1 컴포넌트 작성 규칙
+- **함수형 컴포넌트 기본**: 클래스 컴포넌트 사용 금지
+- **화살표 함수 사용**: 모든 함수는 화살표 함수로 작성
+  ```typescript
+  // ✅ 좋은 예
+  const TodoList = () => {
+    return <div>할 일 목록</div>;
+  };
+
+  // ❌ 나쁜 예
+  function TodoList() {
+    return <div>할 일 목록</div>;
+  }
+  ```
+
+### 3.2 파일 명명 규칙
+- **컴포넌트 파일명**: 파스칼 케이스 사용 (예: `TodoList.tsx`, `UserProfile.tsx`)
+- **유틸 함수 파일명**: 케이블 케이스 사용 (예: `format-date.ts`, `api-client.ts`)
+- **훅 파일명**: `use-` 접두사와 케이블 케이스 사용 (예: `use-todos.ts`)
+
+### 3.3 주석 작성 규칙
+- **한글 주석 필수**: 모든 함수와 컴포넌트 상단에 한 문장 개요를 한글로 작성
+- **JSDoc 작성**: 모든 공개 함수와 컴포넌트에 JSDoc 주석을 한글로 작성
+  ```typescript
+  /**
+   * 할 일 목록을 표시하는 컴포넌트입니다.
+   * @param {Todo[]} todos - 표시할 할 일 목록
+   * @returns {JSX.Element} 할 일 목록 컴포넌트
+   */
+  const TodoList = ({ todos }: { todos: Todo[] }) => {
+    // 할 일 목록 렌더링 로직
+    return (
+      <div>
+        {todos.map(todo => (
+          <TodoItem key={todo.id} todo={todo} />
+        ))}
+      </div>
+    );
+  };
+  ```
+
+### 3.4 코드 품질 관리
+- **ESLint 규칙 준수**: Next.js 및 TypeScript ESLint 규칙을 엄격하게 준수
+- **타입 안정성**: `any` 타입 사용 지양, 필요한 경우 `unknown` 사용 후 타입 가드 적용
+- **Props 타입 정의**: 컴포넌트 Props는 인터페이스나 타입 별칭으로 명시적으로 정의
+
+### 3.5 상태 관리
+- 서버 상태는 React Server Components와 서버 액션 활용
+- 클라이언트 상태는 `useState`, `useReducer` 등 React 훅 활용
+- 전역 상태가 필요한 경우 적절한 상태 관리 라이브러리 고려 (Context API, Zustand 등)
+
+### 3.6 스타일링 규칙
+- Tailwind CSS 클래스를 우선적으로 사용
+- Shadcn/ui 컴포넌트를 커스터마이징할 때는 `cn()` 유틸리티 함수 활용
+- 인라인 스타일은 특별한 경우가 아니면 사용 지양
+
+## 4. 파일 구조 규칙
+
+### 4.1 디렉토리 구조
+```
+app/              # Next.js App Router 라우트 및 레이아웃
+components/       # 재사용 가능한 컴포넌트
+  ui/            # Shadcn/ui 컴포넌트
+hooks/           # 커스텀 훅
+lib/             # 유틸리티 함수 및 설정
+types/           # TypeScript 타입 정의
+```
+
+### 4.2 컴포넌트 구조
+- 각 컴포넌트는 단일 책임 원칙을 따름
+- 관련된 컴포넌트는 폴더로 그룹화 가능 (예: `todos/TodoList.tsx`, `todos/TodoItem.tsx`)
+- 페이지별 컴포넌트는 `app` 디렉토리 내에서 colocation
+
+## 5. 오류 처리 패턴
+
+### 5.1 서버 액션 오류 처리
+```typescript
+'use server';
+
+/**
+ * 할 일을 생성하는 서버 액션입니다.
+ */
+export const createTodo = async (data: CreateTodoData) => {
+  try {
+    // 할 일 생성 로직
+    const todo = await supabase.from('todos').insert(data);
+    return { success: true, data: todo };
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('할 일 생성 실패:', error);
+    }
+    return { 
+      success: false, 
+      error: '할 일을 생성하는 중 오류가 발생했습니다.' 
+    };
+  }
+};
+```
+
+### 5.2 클라이언트 컴포넌트 오류 처리
+```typescript
+/**
+ * 할 일 목록을 불러오는 컴포넌트입니다.
+ */
+const TodoList = () => {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTodos = async () => {
+      try {
+        setLoading(true);
+        const result = await getTodos();
+        if (result.success) {
+          setTodos(result.data);
+        } else {
+          setError(result.error || '할 일을 불러오는 중 오류가 발생했습니다.');
+        }
+      } catch (err) {
+        if (process.env.NODE_ENV === 'development') {
+          console.error('할 일 목록 로딩 실패:', err);
+        }
+        setError('할 일을 불러오는 중 오류가 발생했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTodos();
+  }, []);
+
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error} />;
+  if (todos.length === 0) return <EmptyState />;
+
+  return (
+    <div>
+      {todos.map(todo => (
+        <TodoItem key={todo.id} todo={todo} />
+      ))}
+    </div>
+  );
+};
+```
+
+## 6. 추가 권장 사항
+
+### 6.1 접근성
+- 시맨틱 HTML 요소 사용
+- 키보드 네비게이션 지원
+- 적절한 ARIA 속성 사용
+
+### 6.2 성능 최적화
+- 이미지는 Next.js Image 컴포넌트 사용
+- 동적 임포트로 코드 스플리팅 활용
+- 불필요한 리렌더링 방지를 위한 React.memo, useMemo, useCallback 적절히 사용
+
+### 6.3 보안
+- 환경 변수는 `.env.local`에 저장하고 절대 커밋하지 않음
+- 사용자 입력은 항상 검증 및 sanitization
+- Supabase RLS(Row Level Security) 정책 설정
